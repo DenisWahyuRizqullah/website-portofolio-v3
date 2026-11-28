@@ -221,3 +221,215 @@ html.theme-warp-freeze *::after {
   }
 }
 
+/* ==========================================================================
+   Header Blur Isolation & Mobile Frosted Glass Navigation (<= 767px)
+   ========================================================================== */
+
+/* Keep backdrop-filter on ::before so <header> never creates a nested filter trap */
+.navbar-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: rgba(250, 250, 249, 0.88);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+
+[data-theme="dark"] .navbar-header::before {
+  background-color: rgba(12, 12, 14, 0.88);
+}
+
+@supports not ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .navbar-header::before {
+    background-color: rgba(250, 250, 249, 0.97);
+  }
+
+  [data-theme="dark"] .navbar-header::before {
+    background-color: rgba(12, 12, 14, 0.97);
+  }
+}
+
+@media (max-width: 767px) {
+  /* 3-bar-to-X hamburger morph */
+  .hamburger-box {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 12px;
+  }
+
+  .hamburger-line {
+    position: absolute;
+    left: 0;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 9999px;
+    background-color: currentColor;
+    transform-origin: center;
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.28s var(--ease-kinetic);
+  }
+
+  .hamburger-line-top {
+    top: 0;
+  }
+
+  .hamburger-line-mid {
+    top: 5.25px;
+  }
+
+  .hamburger-line-bot {
+    top: 10.5px;
+  }
+
+  .hamburger-btn[aria-expanded="true"] .hamburger-line-top {
+    transform: translateY(5.25px) rotate(45deg);
+  }
+
+  .hamburger-btn[aria-expanded="true"] .hamburger-line-mid {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  .hamburger-btn[aria-expanded="true"] .hamburger-line-bot {
+    transform: translateY(-5.25px) rotate(-45deg);
+  }
+
+  /* <main> depth-of-field blur focus */
+  .mobile-main-content {
+    transform-origin: center top;
+    transition:
+      filter 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-main-content.mobile-main-blurred {
+    filter: blur(8px) brightness(0.65);
+    transform: scale(0.97);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Mobile backdrop scrim (z-55: above FloatingMicroDock z-50, below header z-60) */
+  .mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    touch-action: none;
+    overscroll-behavior: none;
+    background-color: rgba(250, 250, 249, 0.45);
+    transition:
+      opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.28s var(--ease-kinetic);
+  }
+
+  [data-theme="dark"] .mobile-backdrop {
+    background-color: rgba(12, 12, 14, 0.58);
+  }
+
+  .mobile-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Floating Nordic frosted glass dropdown (z-65) */
+  .mobile-menu {
+    position: fixed;
+    top: 4.5rem;
+    left: 1rem;
+    right: 1rem;
+    z-index: 65;
+    padding: 0.375rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--hairline);
+    background-color: rgba(250, 250, 249, 0.82);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 12px 32px -12px rgba(9, 9, 11, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top center;
+    transition:
+      opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.28s var(--ease-kinetic),
+      border-color 0.28s var(--ease-kinetic);
+  }
+
+  [data-theme="dark"] .mobile-menu {
+    background-color: rgba(12, 12, 14, 0.82);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  @supports not ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+    .mobile-menu {
+      background-color: rgba(250, 250, 249, 0.96);
+    }
+
+    [data-theme="dark"] .mobile-menu {
+      background-color: rgba(12, 12, 14, 0.95);
+    }
+  }
+
+  .mobile-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  /* 50ms staggered item entrance on open, crisp 0ms on close */
+  .mobile-nav-item {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+  }
+
+  .mobile-menu.is-open .mobile-nav-item {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--item-index, 0) * 50ms),
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--item-index, 0) * 50ms);
+  }
+}
+
+/* Desktop defense-in-depth (>= 768px) */
+@media (min-width: 768px) {
+  .mobile-backdrop,
+  .mobile-menu {
+    display: none !important;
+  }
+}
+
+/* Reduced motion overrides for mobile navigation */
+@media (prefers-reduced-motion: reduce) {
+  .hamburger-line,
+  .mobile-backdrop,
+  .mobile-menu,
+  .mobile-nav-item,
+  .mobile-menu.is-open .mobile-nav-item,
+  .mobile-main-content {
+    transition: none !important;
+    transition-delay: 0ms !important;
+  }
+
+  .mobile-main-content.mobile-main-blurred {
+    transform: none;
+  }
+}
+

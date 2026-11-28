@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { portfolioData } from './data/portfolioData';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
@@ -16,16 +16,52 @@ import { isHomeRoute } from './utils/routeUtils';
 export const App: React.FC = () => {
   const { profile, pillars, projects, ethos, experiences, skills } = portfolioData;
   const isHome = isHomeRoute(typeof window !== 'undefined' ? window.location.pathname : '/');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const dockWrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const syncInert = () => {
+      const shouldBeInert = mobileMenuOpen && !mediaQuery.matches;
+      for (const el of [mainRef.current, dockWrapperRef.current]) {
+        if (!el) continue;
+        if (shouldBeInert) {
+          el.setAttribute('inert', '');
+        } else {
+          el.removeAttribute('inert');
+        }
+      }
+    };
+
+    syncInert();
+    mediaQuery.addEventListener('change', syncInert);
+    return () => {
+      mediaQuery.removeEventListener('change', syncInert);
+      mainRef.current?.removeAttribute('inert');
+      dockWrapperRef.current?.removeAttribute('inert');
+    };
+  }, [mobileMenuOpen]);
 
   // If path is not the home portfolio route, render dedicated Nordic 404 experience
   if (!isHome) {
     return (
-      <div className="min-h-screen bg-[#FAFAF9] dark:bg-[#0C0C0E] text-[#09090B] dark:text-[#F4F4F5] flex flex-col font-sans">
-        {/* Sticky Minimalist Brand Navbar with root-prefixed anchor links */}
-        <Navbar name={profile.name} isNotFound={true} />
+      <div className="min-h-screen pt-16 overflow-x-clip bg-[#FAFAF9] dark:bg-[#0C0C0E] text-[#09090B] dark:text-[#F4F4F5] flex flex-col font-sans">
+        {/* Fixed Minimalist Brand Navbar with root-prefixed anchor links */}
+        <Navbar
+          name={profile.name}
+          isNotFound={true}
+          isOpen={mobileMenuOpen}
+          onOpenChange={setMobileMenuOpen}
+        />
 
         {/* 404 System Anomaly Stage */}
-        <main className="flex-1 flex flex-col justify-between max-w-5xl w-full mx-auto px-6 sm:px-10">
+        <main
+          ref={mainRef}
+          className={`mobile-main-content flex-1 flex flex-col justify-between max-w-5xl w-full mx-auto px-6 sm:px-10${
+            mobileMenuOpen ? ' mobile-main-blurred' : ''
+          }`}
+        >
           <NotFoundPage />
           {/* Minimalist Monospace Footer */}
           <Footer />
@@ -36,15 +72,29 @@ export const App: React.FC = () => {
 
   // Primary Single-Page Portfolio Experience
   return (
-    <div className="min-h-screen bg-[#FAFAF9] dark:bg-[#0C0C0E] text-[#09090B] dark:text-[#F4F4F5] flex flex-col font-sans">
-      {/* Sticky Minimalist Brand Navbar */}
-      <Navbar name={profile.name} />
+    <div className="min-h-screen pt-16 overflow-x-clip bg-[#FAFAF9] dark:bg-[#0C0C0E] text-[#09090B] dark:text-[#F4F4F5] flex flex-col font-sans">
+      {/* Fixed Minimalist Brand Navbar */}
+      <Navbar
+        name={profile.name}
+        isOpen={mobileMenuOpen}
+        onOpenChange={setMobileMenuOpen}
+      />
 
       {/* Floating Micro Dock (Left-side Section Navigator) */}
-      <FloatingMicroDock />
+      <div
+        ref={dockWrapperRef}
+        className={mobileMenuOpen ? 'max-md:pointer-events-none' : undefined}
+      >
+        <FloatingMicroDock />
+      </div>
 
       {/* Main Reading Column (Constrained max-w-5xl with generous spatial rhythm) */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-6 sm:px-10 space-y-16 sm:space-y-24">
+      <main
+        ref={mainRef}
+        className={`mobile-main-content flex-1 max-w-5xl w-full mx-auto px-6 sm:px-10 space-y-16 sm:space-y-24${
+          mobileMenuOpen ? ' mobile-main-blurred' : ''
+        }`}
+      >
         {/* Large-Scale Fluid Hero */}
         <HeroSection profile={profile} />
 
